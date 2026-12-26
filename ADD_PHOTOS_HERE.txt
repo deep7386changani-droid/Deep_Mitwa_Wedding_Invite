@@ -1,0 +1,1 @@
+Add your wedding/couple photos here. Then update the gallery markup in index.html.
