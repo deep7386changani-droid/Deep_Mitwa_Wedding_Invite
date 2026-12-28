@@ -99,14 +99,14 @@ if (musicButton && music) {
     if (music.paused) {
       try {
         await music.play();
-        musicButton.textContent = "♫ Music: ON";
+        musicButton.textContent = "♫";
       } catch (error) {
-        musicButton.textContent = "♫ Music unavailable";
+        musicButton.textContent = "♫";
         console.log("Music error:", error);
       }
     } else {
       music.pause();
-      musicButton.textContent = "♫ Music: OFF";
+      musicButton.textContent = "♫";
     }
   });
 }
