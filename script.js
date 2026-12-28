@@ -22,7 +22,7 @@ if (openButton) {
     if (music) {
       try {
         await music.play();
-        if (musicButton) musicButton.textContent = "♫ Music: ON";
+        if (musicButton) musicButton.textContent = "♫";
       } catch (error) {
         if (musicButton) musicButton.textContent = "♫ Tap to Play Music";
         console.log("Music could not start:", error);
