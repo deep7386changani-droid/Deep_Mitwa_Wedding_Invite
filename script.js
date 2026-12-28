@@ -1,9 +1,17 @@
 const $ = (id) => document.getElementById(id);
 const openButton = $("openInvite"), intro = $("intro"), site = $("site");
-openButton.addEventListener("click", () => {
+openButton.addEventListener("click", async () => {
   intro.classList.add("exit");
   site.classList.remove("hidden");
   setTimeout(() => { intro.style.display = "none"; }, 850);
+
+  try {
+    await music.play();
+    musicButton.textContent = "♫ Music: ON";
+  } catch (error) {
+    musicButton.textContent = "♫ Tap to Play Music";
+  }
+});
   // Browsers permit audio playback after this user gesture; audio is optional.
 });
 const weddingDate = new Date("2027-02-25T20:00:00+05:30").getTime();
