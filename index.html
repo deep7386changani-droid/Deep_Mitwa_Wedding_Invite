@@ -111,4 +111,22 @@
   </main>
   <audio id="bgMusic" loop preload="none" src="assets/wedding-music.mp3"></audio>
   <script src="script.js"></script>
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+    const button = document.getElementById("openInvite");
+    const intro = document.getElementById("intro");
+    const site = document.getElementById("site");
+
+    if (button && intro && site) {
+        button.addEventListener("click", function () {
+            intro.classList.add("exit");
+            site.classList.remove("hidden");
+
+            setTimeout(function () {
+                intro.style.display = "none";
+            }, 850);
+        });
+    }
+});
+</script>
 </body></html>
