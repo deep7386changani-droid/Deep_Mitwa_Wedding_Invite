@@ -38,9 +38,17 @@ $("langToggle").addEventListener("click", () => {
   document.documentElement.lang = gujarati ? "gu" : "en";
 });
 const music = $("bgMusic"), musicButton = $("musicToggle");
+
 musicButton.addEventListener("click", async () => {
   if (music.paused) {
-    try { await music.play(); musicButton.textContent = "♫ Music: On"; }
-    catch { musicButton.textContent = "♫ Add music file"; alert("Add your licensed instrumental audio as assets/wedding-music.mp3, then redeploy."); }
-  } else { music.pause(); musicButton.textContent = "♫ Music: Off"; }
+    try {
+      await music.play();
+      musicButton.textContent = "♫ Music: ON";
+    } catch (error) {
+      musicButton.textContent = "♫ Music unavailable";
+    }
+  } else {
+    music.pause();
+    musicButton.textContent = "♫ Music: OFF";
+  }
 });
