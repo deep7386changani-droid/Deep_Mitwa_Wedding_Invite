@@ -1,112 +1,229 @@
+
 const $ = (id) => document.getElementById(id);
 
+// MAIN ELEMENTS
 const openButton = $("openInvite");
 const intro = $("intro");
 const site = $("site");
 const music = $("bgMusic");
 const musicButton = $("musicToggle");
+const languageButton = $("langToggle");
 
-// OPEN INVITATION + START MUSIC
-if (openButton) {
-  openButton.addEventListener("click", async () => {
+let musicPlaying = false;
+let currentLanguage = "en";
 
-    // Open the invitation first
-    if (intro) intro.classList.add("exit");
-    if (site) site.classList.remove("hidden");
+// OPEN INVITATION
+openButton.addEventListener("click", () => {
 
-    setTimeout(() => {
-      if (intro) intro.style.display = "none";
-    }, 850);
+  intro.classList.add("exit");
+  site.classList.remove("hidden");
 
-    // Start background music
-    if (music) {
-      try {
-        await music.play();
-        if (musicButton) musicButton.textContent = "♫";
-      } catch (error) {
-        if (musicButton) musicButton.textContent = "♫";
-        console.log("Music could not start:", error);
-      }
-    }
-  });
+  setTimeout(() => {
+    intro.style.display = "none";
+  }, 850);
+
+  // Start music after user's click
+  music.play()
+    .then(() => {
+      musicPlaying = true;
+      updateMusicButton();
+    })
+    .catch(() => {
+      musicPlaying = false;
+      updateMusicButton();
+    });
+
+  // Start timeline animations
+  observeEvents();
+
+  // Update countdown
+  updateCountdown();
+});
+
+
+// MUSIC BUTTON
+function updateMusicButton() {
+  musicButton.textContent = musicPlaying
+    ? "♫ Music: ON"
+    : "♫ Music: OFF";
 }
+
+musicButton.addEventListener("click", () => {
+
+  if (musicPlaying) {
+    music.pause();
+    musicPlaying = false;
+    updateMusicButton();
+  } else {
+
+    music.play()
+      .then(() => {
+        musicPlaying = true;
+        updateMusicButton();
+      })
+      .catch(() => {
+        musicButton.textContent = "♫ Tap to Play Music";
+      });
+
+  }
+
+});
+
 
 // COUNTDOWN
-const weddingDate = new Date("2027-02-25T20:00:00+05:30").getTime();
-
 function updateCountdown() {
-  let diff = Math.max(0, weddingDate - Date.now());
 
-  const days = Math.floor(diff / 86400000);
-  diff %= 86400000;
+  const weddingDate = new Date(
+    "2027-02-25T20:00:00+05:30"
+  ).getTime();
 
-  const hours = Math.floor(diff / 3600000);
-  diff %= 3600000;
+  function calculate() {
 
-  const minutes = Math.floor(diff / 60000);
-  diff %= 60000;
+    const now = Date.now();
+    const difference = weddingDate - now;
 
-  const seconds = Math.floor(diff / 1000);
-
-  $("days").textContent = days;
-  $("hours").textContent = String(hours).padStart(2, "0");
-  $("minutes").textContent = String(minutes).padStart(2, "0");
-  $("seconds").textContent = String(seconds).padStart(2, "0");
-}
-
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-// EVENT ANIMATIONS
-const events = document.querySelectorAll(".event");
-
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        e.target.classList.add("visible");
-        observer.unobserve(e.target);
-      }
-    });
-  }, { threshold: 0.15 });
-
-  events.forEach(e => observer.observe(e));
-} else {
-  events.forEach(e => e.classList.add("visible"));
-}
-
-// GUJARATI / ENGLISH LANGUAGE TOGGLE
-let gujarati = false;
-
-const langButton = $("langToggle");
-
-if (langButton) {
-  langButton.addEventListener("click", () => {
-    gujarati = !gujarati;
-
-    document.querySelectorAll("[data-en][data-gu]").forEach(el => {
-      el.textContent = gujarati ? el.dataset.gu : el.dataset.en;
-    });
-
-    langButton.textContent = gujarati ? "English" : "ગુજરાતી";
-    document.documentElement.lang = gujarati ? "gu" : "en";
-  });
-}
-
-// MUSIC ON / OFF BUTTON
-if (musicButton && music) {
-  musicButton.addEventListener("click", async () => {
-    if (music.paused) {
-      try {
-        await music.play();
-        musicButton.textContent = "♫";
-      } catch (error) {
-        musicButton.textContent = "♫";
-        console.log("Music error:", error);
-      }
-    } else {
-      music.pause();
-      musicButton.textContent = "♫";
+    if (difference <= 0) {
+      $("countdown").innerHTML =
+        "<h3>Our Wedding Celebration Has Begun!</h3>";
+      return;
     }
-  });
+
+    const days = Math.floor(
+      difference / (1000 * 60 * 60 * 24)
+    );
+
+    const hours = Math.floor(
+      (difference / (1000 * 60 * 60)) % 24
+    );
+
+    const minutes = Math.floor(
+      (difference / (1000 * 60)) % 60
+    );
+
+    const seconds = Math.floor(
+      (difference / 1000) % 60
+    );
+
+    $("days").textContent = String(days).padStart(2, "0");
+    $("hours").textContent = String(hours).padStart(2, "0");
+    $("minutes").textContent = String(minutes).padStart(2, "0");
+    $("seconds").textContent = String(seconds).padStart(2, "0");
+  }
+
+  calculate();
+
+  if (!window.countdownInterval) {
+    window.countdownInterval = setInterval(calculate, 1000);
+  }
 }
+
+
+// ANIMATED EVENT TIMELINE
+function observeEvents() {
+
+  const events = document.querySelectorAll(".event");
+
+  if (!("IntersectionObserver" in window)) {
+    events.forEach(event => event.classList.add("visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+
+      entries.forEach(entry => {
+
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+
+      });
+
+    },
+    { threshold: 0.15 }
+  );
+
+  events.forEach(event => observer.observe(event));
+}
+
+
+// LANGUAGE SWITCH
+const translations = {
+
+  gu: {
+    "Home": "હોમ",
+    "Couple": "પરિચય",
+    "Events": "પ્રસંગો",
+    "Gallery": "ગેલેરી",
+    "Venue": "સ્થળ",
+
+    "THE BEGINNING OF FOREVER": "એક નવી શરૂઆત",
+    "Two Families, One Celebration": "બે પરિવાર, એક ઉજવણી",
+    "DIVINE BLESSINGS": "દિવ્ય આશીર્વાદ",
+    "Under Divine Grace": "દિવ્ય કૃપા હેઠળ",
+    "THE BIG DAY IS APPROACHING": "શુભ દિવસ નજીક આવી રહ્યો છે",
+    "Counting Every Moment": "દરેક ક્ષણની આતુરતા",
+    "SAVE THE DATES": "તારીખ યાદ રાખજો",
+    "Wedding Celebrations": "લગ્ન પ્રસંગો",
+    "OUR MEMORIES": "અમારી યાદો",
+    "A Glimpse of Togetherness": "સાથે વિતાવેલી પળો",
+    "JOIN US AT": "આવો પધારો",
+    "The Wedding Venue": "લગ્ન સ્થળ",
+    "YOUR PRESENCE IS OUR GIFT": "તમારી ઉપસ્થિતિ અમારું સૌભાગ્ય",
+    "We Await Your Blessings": "આપના આશીર્વાદની અપેક્ષા",
+    "Engagement Function": "સગાઈ પ્રસંગ",
+    "Mandap Ropan": "મંડપ રોપણ",
+    "Dandiya Raas": "રાસ ગરબા",
+    "Wedding Dinner": "લગ્ન ભોજન",
+    "Wedding Ceremony": "શુભ લગ્ન",
+    "Explore Invitation": "આમંત્રણ જુઓ",
+    "Get Directions ↗": "રસ્તો જુઓ ↗",
+    "Confirm Your Presence": "તમારી હાજરી જણાવો"
+  }
+
+};
+
+
+// Translate selected text elements
+function translatePage() {
+
+  const elements = document.querySelectorAll(
+    "h2, h3, .eyebrow, .event h3, .event p, .gold-button, .nav-links a"
+  );
+
+  elements.forEach(element => {
+
+    if (!element.dataset.originalText) {
+      element.dataset.originalText = element.textContent.trim();
+    }
+
+    const original = element.dataset.originalText;
+
+    if (currentLanguage === "gu") {
+      element.textContent =
+        translations.gu[original] || original;
+    } else {
+      element.textContent = original;
+    }
+
+  });
+
+  languageButton.textContent =
+    currentLanguage === "en" ? "ગુજરાતી" : "English";
+
+}
+
+
+languageButton.addEventListener("click", () => {
+
+  currentLanguage =
+    currentLanguage === "en" ? "gu" : "en";
+
+  translatePage();
+
+});
+
+
+// INITIAL SETTINGS
+updateMusicButton();
